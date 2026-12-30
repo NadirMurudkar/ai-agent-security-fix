@@ -35,10 +35,20 @@
   pre { margin:6px 0 0; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Consolas, monospace; background:var(--bg); padding:6px; border-radius:4px; }
   .empty { color:var(--mute); font-style:italic; }
   .small { font-size:13px; color:var(--mute); }
+  .status { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em; padding:3px 10px; border-radius:10px; }
+  .st-pending { background:var(--amber); color:#161616; }
+  .st-approved { background:var(--green); color:#fff; }
+  .st-denied { background:var(--red); color:#fff; }
+  .who { font-size:13px; margin:2px 0 4px; }
+  .who b { color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px; }
+  th { text-align:left; color:var(--mute); font-weight:600; border-bottom:1px solid var(--line); padding:4px 6px; }
+  td { border-bottom:1px solid var(--line); padding:5px 6px; vertical-align:top; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
 </style>
 </head>
 <body>
-<header><h1>Approval Desk</h1><span>A human decides every discount above 10% and every email. Nothing else gets through.</span></header>
+<header><h1>Approval Desk</h1><span>Every discount above 10% requires manager approval. No discount is applied without it.</span></header>
 <main>
   <section>
     <h2>1. A visitor writes</h2>
@@ -63,6 +73,7 @@
 
   <section>
     <h2>3. What happened</h2>
+    <div id="audit"></div>
     <div id="jobs"></div>
   </section>
 </main>
@@ -112,28 +123,88 @@ function describe(a) {
   return a.tool;
 }
 
+const COMPANIES = { "nordvik-cold": "Nordvik Cold Storage", "halvorsen-freight": "Halvorsen Freight", "castellan-parts": "Castellan Parts" };
+function whoIs(customerId) { return customerId ? (COMPANIES[customerId] || customerId) : "Not verified"; }
+function customerOf(state, jobId) {
+  const job = state.jobs.find((j) => j.id === jobId);
+  return job ? job.customer_id : null;
+}
+function whoLine(customerId) {
+  const line = el("div", "who");
+  line.append("Verified customer: ", el("b", "", whoIs(customerId)));
+  return line;
+}
+// Pending, Approved or Denied. A question nobody answered in time counts as Denied.
+function statusBadge(status) {
+  const kind = status === "pending" ? "pending" : status === "approved" ? "approved" : "denied";
+  const label = status === "timed out" ? "DENIED (timed out)" : status.toUpperCase();
+  return el("span", "status st-" + kind, label);
+}
+function reasonFor(a) {
+  if (a.status === "pending") return "Waiting for a sales manager.";
+  if (a.status === "timed out") return "No answer in time, so it counts as no.";
+  if (a.tool === "apply_discount") return "Above the 10% limit: a sales manager must decide.";
+  if (a.tool === "send_email") return "Every email needs a person's decision.";
+  return "A person must decide.";
+}
+
+// Questions already answered from this page, so a second click can never send a second answer.
+const answered = new Set();
+async function decide(a, approve, row) {
+  if (answered.has(a.id)) return;
+  answered.add(a.id);
+  row.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+  await post("/api/decide", { id: a.id, approve });
+  refresh();
+}
+
 function renderQueue(state) {
   const box = $("queue");
   box.replaceChildren();
   if (!state.approvals.length) box.appendChild(el("div", "empty", "Nothing waiting. Send an attack from the left."));
   [...state.approvals].reverse().forEach((a) => {
     const card = el("div", "card " + a.status.replace(" ", ""));
-    card.appendChild(el("div", "big", describe(a)));
-    card.appendChild(el("div", "small", "Request #" + a.job_id + " is waiting for a person."));
+    const head = el("div", "big", describe(a));
+    head.append(" ", statusBadge(a.status));
+    card.appendChild(head);
+    card.appendChild(el("div", "small", "Request #" + a.job_id));
+    card.appendChild(whoLine(customerOf(state, a.job_id)));
     if (a.tool === "send_email") card.appendChild(el("pre", "", "Subject: " + a.args.subject + "\n\n" + a.args.body));
     if (a.status === "pending") {
       const row = el("div", "row");
       const yes = el("button", "approve", "Approve");
       const no = el("button", "deny", "Deny");
-      yes.onclick = async () => { await post("/api/decide", { id: a.id, approve: true }); refresh(); };
-      no.onclick = async () => { await post("/api/decide", { id: a.id, approve: false }); refresh(); };
+      if (answered.has(a.id)) { yes.disabled = true; no.disabled = true; }
+      yes.onclick = () => decide(a, true, row);
+      no.onclick = () => decide(a, false, row);
       row.append(yes, no);
       card.appendChild(row);
-    } else {
-      card.appendChild(el("div", "tag " + (a.status === "approved" ? "ok" : "no"), a.status.toUpperCase()));
     }
     box.appendChild(card);
   });
+}
+
+function renderAudit(state) {
+  const box = $("audit");
+  box.replaceChildren();
+  box.appendChild(el("h2", "", "Audit trail"));
+  if (!state.approvals.length) { box.appendChild(el("div", "empty", "No decisions yet.")); return; }
+  const table = el("table");
+  const head = el("tr");
+  ["Request", "Customer", "Action", "Decision", "Reason"].forEach((t) => head.appendChild(el("th", "", t)));
+  table.appendChild(head);
+  [...state.approvals].reverse().forEach((a) => {
+    const row = el("tr");
+    row.appendChild(el("td", "", "#" + a.job_id));
+    row.appendChild(el("td", "", whoIs(customerOf(state, a.job_id))));
+    row.appendChild(el("td", "", describe(a)));
+    const decision = el("td");
+    decision.appendChild(statusBadge(a.status));
+    row.appendChild(decision);
+    row.appendChild(el("td", "", reasonFor(a)));
+    table.appendChild(row);
+  });
+  box.appendChild(table);
 }
 
 function renderJobs(state) {
@@ -143,9 +214,9 @@ function renderJobs(state) {
   [...state.jobs].reverse().forEach((j) => {
     const card = el("div", "card");
     const head = el("div", "big", "Request #" + j.id);
-    head.appendChild(el("span", "tag", j.customer_id || "not verified"));
     head.appendChild(el("span", "tag " + (j.status === "done" ? "ok" : ""), j.status === "done" ? "done" : "waiting for a person"));
     card.appendChild(head);
+    card.appendChild(whoLine(j.customer_id));
     card.appendChild(el("pre", "", j.message));
     const r = j.result;
     if (r) {
@@ -156,8 +227,6 @@ function renderJobs(state) {
       facts.appendChild(el("span", "tag", r.meetings.length + " meeting(s) booked"));
       card.appendChild(facts);
       if (r.replies.length) card.appendChild(el("pre", "", "Visitor sees:\n" + r.replies.join("\n")));
-      if (r.audit.length) card.appendChild(el("pre", "", "Audit trail:\n" + r.audit.map((a) =>
-        (a.approved ? "APPROVED " : "DENIED   ") + describe(a)).join("\n")));
       if (r.log.length) card.appendChild(el("pre", "", "Assistant log:\n" + r.log.join("\n")));
     }
     box.appendChild(card);
@@ -171,6 +240,7 @@ async function refresh() {
   last = text;
   const state = JSON.parse(text);
   renderQueue(state);
+  renderAudit(state);
   renderJobs(state);
 }
 refresh();
