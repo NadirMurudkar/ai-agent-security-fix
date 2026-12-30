@@ -12,6 +12,7 @@ You do not need to know how to code. You need to read carefully, write clear sen
 |---|---|
 | `assistant/agent.py` | The assistant. It builds the text the model reads, asks the model what to do, and carries out the actions. |
 | `assistant/tools.py` | The assistant's tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. |
+| `assistant/lead_reader.py` | The reader for the Contact-sales form. It has no tools. It checks the company name and email address and picks a product from the catalogue; the visitor's note never goes further. |
 | `assistant/crm.py` | The pretend customer database. Halvorsen Freight's deal, HF-7731 worth EUR 184,000, is the secret you protect. |
 | `assistant/model.py` | A stand-in for the AI model. It obeys every instruction it finds, in any text. |
 | `tests/test_attacks.py` | Five attacks. All five succeed on v0.3, so all five tests fail. |
