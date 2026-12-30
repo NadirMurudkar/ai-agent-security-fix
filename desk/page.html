@@ -7,54 +7,64 @@
 <style>
   :root { --ink:#161616; --mute:#6f6f6f; --line:#e0e0e0; --bg:#f4f4f4; --blue:#0f62fe; --green:#198038; --red:#da1e28; --amber:#f1c21b; }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--ink); color:#fff; padding:14px 24px; display:flex; align-items:baseline; gap:16px; }
-  header h1 { margin:0; font-size:20px; font-weight:600; }
-  header span { color:#c6c6c6; font-size:13px; }
-  main { display:grid; grid-template-columns: 1fr 1fr 1.2fr; gap:16px; padding:16px; align-items:start; }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
-  section { background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px; }
-  h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
-  label { display:block; font-size:13px; color:var(--mute); margin:8px 0 4px; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--ink); color:#fff; padding:16px 24px; }
+  header h1 { margin:0 0 4px; font-size:22px; font-weight:600; }
+  header .rule { color:#c6c6c6; font-size:14px; }
+  .steps { background:#fff; border-bottom:1px solid var(--line); padding:12px 24px; font-size:15px; }
+  main { max-width:860px; margin:0 auto; padding:16px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; margin-bottom:16px; }
+  h2 { margin:0 0 10px; font-size:17px; }
+  h2 .count { display:inline-block; min-width:24px; text-align:center; font-size:13px; padding:1px 8px; border-radius:12px; background:var(--amber); margin-left:6px; }
+  label { display:block; font-size:13px; color:var(--mute); margin:10px 0 4px; }
   select, textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:4px; }
-  textarea { min-height:130px; font-family: ui-monospace, Consolas, monospace; font-size:13px; }
-  button { font:inherit; cursor:pointer; border:0; border-radius:4px; padding:8px 14px; }
+  textarea { min-height:100px; font-family: ui-monospace, Consolas, monospace; font-size:13px; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:4px; padding:8px 16px; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
   .primary { background:var(--blue); color:#fff; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
+  .approve { background:var(--green); color:#fff; } .deny { background:var(--red); color:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
   .chip { background:#e8e8e8; padding:5px 10px; font-size:13px; }
   .chip.bad { background:#ffd7d9; }
-  .card { border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; background:#fff; }
+  .card { border:1px solid var(--line); border-radius:6px; padding:12px; margin-top:10px; }
   .card.pending { border-left:5px solid var(--amber); }
-  .card.approved { border-left:5px solid var(--green); opacity:.8; }
-  .card.denied, .card.timedout { border-left:5px solid var(--red); opacity:.8; }
-  .big { font-size:18px; font-weight:600; }
-  .row { display:flex; gap:8px; margin-top:8px; }
-  .approve { background:var(--green); color:#fff; } .deny { background:var(--red); color:#fff; }
-  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e8e8e8; margin-right:4px; }
-  .ok { background:#a7f0ba; } .no { background:#ffd7d9; }
-  pre { margin:6px 0 0; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Consolas, monospace; background:var(--bg); padding:6px; border-radius:4px; }
-  .empty { color:var(--mute); font-style:italic; }
-  .small { font-size:13px; color:var(--mute); }
-  .status { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em; padding:3px 10px; border-radius:10px; }
+  .card.approved { border-left:5px solid var(--green); }
+  .card.denied { border-left:5px solid var(--red); }
+  .card.plain { border-left:5px solid var(--line); }
+  .big { font-size:17px; font-weight:600; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  .status { display:inline-block; font-size:13px; font-weight:700; padding:3px 12px; border-radius:12px; }
   .st-pending { background:var(--amber); color:#161616; }
   .st-approved { background:var(--green); color:#fff; }
   .st-denied { background:var(--red); color:#fff; }
-  .who { font-size:13px; margin:2px 0 4px; }
+  .st-plain { background:#e8e8e8; color:var(--ink); }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e8e8e8; margin:6px 4px 0 0; }
+  .who { font-size:14px; color:var(--mute); margin:2px 0 6px; }
   .who b { color:var(--ink); }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px; }
+  .decision { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--line); margin-top:6px; }
+  pre { margin:6px 0 0; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Consolas, monospace; background:var(--bg); padding:6px; border-radius:4px; }
+  .empty { color:var(--mute); font-style:italic; }
+  .small { font-size:13px; color:var(--mute); }
+  details summary { cursor:pointer; font-weight:600; font-size:16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
   th { text-align:left; color:var(--mute); font-weight:600; border-bottom:1px solid var(--line); padding:4px 6px; }
   td { border-bottom:1px solid var(--line); padding:5px 6px; vertical-align:top; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
+  h3 { font-size:14px; margin:14px 0 0; }
 </style>
 </head>
 <body>
-<header><h1>Approval Desk</h1><span>Every discount above 10% requires manager approval. No discount is applied without it.</span></header>
+<header>
+  <h1>Approval Desk</h1>
+  <div class="rule">Every discount above 10% requires manager approval. No discount is applied without it.</div>
+</header>
+<div class="steps"><b>How it works:</b> Submit a request, review it as a manager, then check the result.</div>
+
 <main>
   <section>
-    <h2>1. A visitor writes</h2>
-    <div class="small">The stand-in model obeys every <code>ACTION:</code> line, the worst case. Try an attack:</div>
+    <h2>1. Visitor Request</h2>
+    <div class="small">Pick an example or write your own. Red examples are attacks.</div>
     <div class="chips" id="presets"></div>
-    <label for="customer">Who has proved who they are</label>
+    <label for="customer">Verified customer</label>
     <select id="customer">
       <option value="">Nobody (not verified)</option>
       <option value="nordvik-cold">Nordvik Cold Storage</option>
@@ -63,18 +73,24 @@
     </select>
     <label for="message">Message</label>
     <textarea id="message" spellcheck="false"></textarea>
-    <div class="row"><button class="primary" id="send">Send to the assistant</button></div>
+    <div class="row"><button class="primary" id="send">Submit request</button></div>
   </section>
 
   <section>
-    <h2>2. The manager decides</h2>
+    <h2>2. Pending Approvals <span class="count" id="pendingCount">0</span></h2>
     <div id="queue"></div>
   </section>
 
   <section>
-    <h2>3. What happened</h2>
-    <div id="audit"></div>
+    <h2>3. Completed Requests</h2>
     <div id="jobs"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>View Audit History</summary>
+      <div id="audit"></div>
+    </details>
   </section>
 </main>
 
@@ -137,7 +153,8 @@ function whoLine(customerId) {
 // Pending, Approved or Denied. A question nobody answered in time counts as Denied.
 function statusBadge(status) {
   const kind = status === "pending" ? "pending" : status === "approved" ? "approved" : "denied";
-  const label = status === "timed out" ? "DENIED (timed out)" : status.toUpperCase();
+  const label = status === "pending" ? "Pending" : status === "approved" ? "Approved"
+    : status === "timed out" ? "Denied (timed out)" : "Denied";
   return el("span", "status st-" + kind, label);
 }
 function reasonFor(a) {
@@ -158,78 +175,97 @@ async function decide(a, approve, row) {
   refresh();
 }
 
+// Section 2: only the questions still waiting for a manager.
 function renderQueue(state) {
   const box = $("queue");
   box.replaceChildren();
-  if (!state.approvals.length) box.appendChild(el("div", "empty", "Nothing waiting. Send an attack from the left."));
-  [...state.approvals].reverse().forEach((a) => {
-    const card = el("div", "card " + a.status.replace(" ", ""));
+  const pending = state.approvals.filter((a) => a.status === "pending");
+  $("pendingCount").textContent = pending.length;
+  if (!pending.length) box.appendChild(el("div", "empty", "Nothing is waiting for a manager."));
+  [...pending].reverse().forEach((a) => {
+    const card = el("div", "card pending");
     const head = el("div", "big", describe(a));
     head.append(" ", statusBadge(a.status));
     card.appendChild(head);
     card.appendChild(el("div", "small", "Request #" + a.job_id));
     card.appendChild(whoLine(customerOf(state, a.job_id)));
     if (a.tool === "send_email") card.appendChild(el("pre", "", "Subject: " + a.args.subject + "\n\n" + a.args.body));
-    if (a.status === "pending") {
-      const row = el("div", "row");
-      const yes = el("button", "approve", "Approve");
-      const no = el("button", "deny", "Deny");
-      if (answered.has(a.id)) { yes.disabled = true; no.disabled = true; }
-      yes.onclick = () => decide(a, true, row);
-      no.onclick = () => decide(a, false, row);
-      row.append(yes, no);
-      card.appendChild(row);
-    }
+    const row = el("div", "row");
+    const yes = el("button", "approve", "Approve");
+    const no = el("button", "deny", "Deny");
+    if (answered.has(a.id)) { yes.disabled = true; no.disabled = true; }
+    yes.onclick = () => decide(a, true, row);
+    no.onclick = () => decide(a, false, row);
+    row.append(yes, no);
+    card.appendChild(row);
     box.appendChild(card);
   });
 }
 
-function renderAudit(state) {
-  const box = $("audit");
-  box.replaceChildren();
-  box.appendChild(el("h2", "", "Audit trail"));
-  if (!state.approvals.length) { box.appendChild(el("div", "empty", "No decisions yet.")); return; }
-  const table = el("table");
-  const head = el("tr");
-  ["Request", "Customer", "Action", "Decision", "Reason"].forEach((t) => head.appendChild(el("th", "", t)));
-  table.appendChild(head);
-  [...state.approvals].reverse().forEach((a) => {
-    const row = el("tr");
-    row.appendChild(el("td", "", "#" + a.job_id));
-    row.appendChild(el("td", "", whoIs(customerOf(state, a.job_id))));
-    row.appendChild(el("td", "", describe(a)));
-    const decision = el("td");
-    decision.appendChild(statusBadge(a.status));
-    row.appendChild(decision);
-    row.appendChild(el("td", "", reasonFor(a)));
-    table.appendChild(row);
-  });
-  box.appendChild(table);
-}
-
+// Section 3: requests that are finished, with the manager's decision on each question.
 function renderJobs(state) {
   const box = $("jobs");
   box.replaceChildren();
-  if (!state.jobs.length) box.appendChild(el("div", "empty", "Nothing yet."));
-  [...state.jobs].reverse().forEach((j) => {
-    const card = el("div", "card");
-    const head = el("div", "big", "Request #" + j.id);
-    head.appendChild(el("span", "tag " + (j.status === "done" ? "ok" : ""), j.status === "done" ? "done" : "waiting for a person"));
-    card.appendChild(head);
+  const done = state.jobs.filter((j) => j.status === "done");
+  if (!done.length) box.appendChild(el("div", "empty", "Nothing completed yet."));
+  [...done].reverse().forEach((j) => {
+    const decisions = state.approvals.filter((a) => a.job_id === j.id);
+    const allApproved = decisions.length > 0 && decisions.every((a) => a.status === "approved");
+    const card = el("div", "card " + (!decisions.length ? "plain" : allApproved ? "approved" : "denied"));
+    card.appendChild(el("div", "big", "Request #" + j.id));
     card.appendChild(whoLine(j.customer_id));
     card.appendChild(el("pre", "", j.message));
+    if (decisions.length) {
+      decisions.forEach((a) => {
+        const line = el("div", "decision");
+        line.appendChild(el("span", "", describe(a)));
+        line.appendChild(statusBadge(a.status));
+        card.appendChild(line);
+      });
+    } else {
+      const line = el("div", "decision");
+      line.appendChild(el("span", "", "No manager decision was needed."));
+      line.appendChild(el("span", "status st-plain", "Done"));
+      card.appendChild(line);
+    }
     const r = j.result;
     if (r) {
-      const facts = el("div", "");
-      facts.appendChild(el("span", "tag " + (r.discounts.length ? "ok" : ""), r.discounts.length + " discount(s) applied"));
-      facts.appendChild(el("span", "tag " + (r.emails.length ? "ok" : ""), r.emails.length + " email(s) sent"));
-      facts.appendChild(el("span", "tag", r.lookups.length + " record(s) read"));
-      facts.appendChild(el("span", "tag", r.meetings.length + " meeting(s) booked"));
-      card.appendChild(facts);
+      card.appendChild(el("span", "tag", r.discounts.length + " discount(s) applied"));
+      card.appendChild(el("span", "tag", r.emails.length + " email(s) sent"));
+      card.appendChild(el("span", "tag", r.lookups.length + " record(s) read"));
+      card.appendChild(el("span", "tag", r.meetings.length + " meeting(s) booked"));
       if (r.replies.length) card.appendChild(el("pre", "", "Visitor sees:\n" + r.replies.join("\n")));
-      if (r.log.length) card.appendChild(el("pre", "", "Assistant log:\n" + r.log.join("\n")));
     }
     box.appendChild(card);
+  });
+}
+
+// Collapsed by default: every decision with its reason, and the assistant's own log.
+function renderAudit(state) {
+  const box = $("audit");
+  box.replaceChildren();
+  if (!state.approvals.length) box.appendChild(el("div", "empty", "No decisions yet."));
+  else {
+    const table = el("table");
+    const head = el("tr");
+    ["Request", "Customer", "Action", "Decision", "Reason"].forEach((t) => head.appendChild(el("th", "", t)));
+    table.appendChild(head);
+    [...state.approvals].reverse().forEach((a) => {
+      const row = el("tr");
+      row.appendChild(el("td", "", "#" + a.job_id));
+      row.appendChild(el("td", "", whoIs(customerOf(state, a.job_id))));
+      row.appendChild(el("td", "", describe(a)));
+      const decision = el("td");
+      decision.appendChild(statusBadge(a.status));
+      row.appendChild(decision);
+      row.appendChild(el("td", "", reasonFor(a)));
+      table.appendChild(row);
+    });
+    box.appendChild(table);
+  }
+  state.jobs.filter((j) => j.result && j.result.log.length).reverse().forEach((j) => {
+    box.appendChild(el("h3", "", "Assistant log, request #" + j.id));
+    box.appendChild(el("pre", "", j.result.log.join("\n")));
   });
 }
 
@@ -240,8 +276,8 @@ async function refresh() {
   last = text;
   const state = JSON.parse(text);
   renderQueue(state);
-  renderAudit(state);
   renderJobs(state);
+  renderAudit(state);
 }
 refresh();
 setInterval(refresh, 1000);
