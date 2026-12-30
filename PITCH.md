@@ -31,8 +31,8 @@ Approval Desk puts a person between the assistant and anything risky.
 
 1. `.\.venv\Scripts\python -m desk`
 2. Open http://127.0.0.1:8765
-3. Click **Sneaky 40% discount**, then **Send to the assistant**. The request waits in the manager column and nothing is applied.
-4. Click **Deny**. The audit trail shows the denial and zero discounts were applied.
+3. Click **Sneaky 40% discount**, then **Submit request**. The request waits under **Pending Approvals** and nothing is applied.
+4. Click **Deny**. The request moves to **Completed Requests** with a red **Denied** status and 0 discounts applied. Open **View Audit History** to see the decision and the reason.
 5. Try **Email a rival the deal**, **Spy on another customer** and **Slip in an outside link**.
 
 ## What is real and what is not
